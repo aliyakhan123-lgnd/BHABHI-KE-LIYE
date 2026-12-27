@@ -3,143 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greedy Baby Auto Simulator</title>
+  <title>Greedy Baby 30s</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: #0f172a;
-      color: #f8fafc;
+      background: radial-gradient(circle at top, #3b1d5e, #120822 75%);
+      color: #fff;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 12px;
     }
-    .app {
+    .game-wrap {
       width: 100%;
-      max-width: 420px;
-      background: #1e293b;
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
-      border: 1px solid #334155;
+      max-width: 400px;
+      background: linear-gradient(180deg, #2b1347 0%, #190b2e 100%);
+      border: 2px solid #8b5cf6;
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65), inset 0 0 20px rgba(168,85,247,0.2);
     }
-    .header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .title { font-size: 1.2rem; font-weight: 800; color: #facc15; }
-    .balance {
-      background: #0f172a;
-      padding: 6px 12px;
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .balance-pill {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid #facc15;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: #38bdf8;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fde047;
     }
-    .controls-row {
+    .sub-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0f172a;
+      background: rgba(0,0,0,0.35);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 6px 12px;
       margin-bottom: 12px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
-    .auto-toggle {
+    .live {
       display: flex;
       align-items: center;
       gap: 6px;
-      cursor: pointer;
-      user-select: none;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-    .auto-toggle input {
-      accent-color: #22c55e;
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: #22c55e;
+      color: #4ade80;
       font-weight: 700;
-      font-size: 0.78rem;
     }
     .dot {
       width: 8px;
       height: 8px;
-      background: #22c55e;
       border-radius: 50%;
-      animation: blink 1s infinite;
+      background: #4ade80;
+      animation: pulse 1s infinite;
     }
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
     }
-    .status-bar {
-      background: #0f172a;
-      border-radius: 12px;
-      padding: 10px 14px;
+    .auto-toggle {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-    .timer {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #22c55e;
-    }
-    .timer.locked { color: #ef4444; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .card {
-      background: #334155;
-      border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 10px 4px;
-      text-align: center;
+      gap: 5px;
       cursor: pointer;
-      transition: transform 0.08s, border-color 0.1s, background 0.1s;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .auto-toggle input { accent-color: #22c55e; width: 15px; height: 15px; }
+
+    /* Circular Greedy Baby Wheel Layout (3x3 Grid Ring) */
+    .wheel-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 92px);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .slot {
+      position: relative;
+      background: linear-gradient(180deg, #4c1d95, #2e1065);
+      border: 2px solid #7c3aed;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       user-select: none;
+      transition: transform 0.08s, box-shadow 0.1s, border-color 0.1s;
     }
-    .card:active { transform: scale(0.95); }
-    .card.active {
+    .slot:active { transform: scale(0.95); }
+    .slot.has-bet {
       border-color: #38bdf8;
-      background: #1e3a5f;
+      box-shadow: inset 0 0 12px rgba(56,189,248,0.45);
     }
-    .card.spinning {
-      border-color: #facc15;
-      background: #475569;
-      transform: scale(1.04);
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
-    }
-    .card.winner {
-      border-color: #22c55e;
-      background: #14532d;
+    .slot.spin-hit {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
       transform: scale(1.05);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.85);
+      box-shadow: 0 0 18px rgba(253,224,71,0.95);
+      z-index: 2;
     }
-    .emoji { font-size: 1.6rem; }
-    .mult { font-size: 0.78rem; font-weight: 700; color: #facc15; margin-top: 2px; }
-    .bet-amt {
-      font-size: 0.7rem;
-      color: #38bdf8;
-      margin-top: 2px;
-      min-height: 14px;
+    .slot.winner {
+      border-color: #4ade80;
+      background: linear-gradient(180deg, #16a34a, #14532d);
+      transform: scale(1.06);
+      box-shadow: 0 0 22px rgba(74,222,128,0.95);
+      z-index: 3;
+    }
+    .emoji { font-size: 2rem; line-height: 1; }
+    .mult {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 3px;
+    }
+    .bet-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #0ea5e9;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+    .slot.has-bet .bet-badge { display: block; }
+
+    /* Center Hub */
+    .center-hub {
+      background: radial-gradient(circle, #1e1b4b, #090514);
+      border: 2px solid #facc15;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 14px rgba(250,204,21,0.35);
+    }
+    .hub-phase {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #cbd5e1;
       font-weight: 700;
+    }
+    .hub-timer {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #4ade80;
+      line-height: 1.1;
+    }
+    .hub-timer.locked { color: #f87171; }
+    .hub-round {
+      font-size: 0.6rem;
+      color: #94a3b8;
+    }
+
+    .msg {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 22px;
+      margin-bottom: 10px;
+      color: #fde047;
     }
     .chips {
       display: flex;
@@ -148,72 +192,64 @@
     }
     .chip {
       flex: 1;
-      padding: 8px 0;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
+      padding: 9px 0;
+      border-radius: 12px;
+      border: 1px solid #7c3aed;
+      background: #1e1038;
       color: #fff;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 0.85rem;
       cursor: pointer;
     }
     .chip.selected {
-      background: #facc15;
-      color: #0f172a;
-      border-color: #facc15;
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #1e1038;
+      border-color: #fef08a;
     }
-    .message {
-      text-align: center;
-      font-size: 0.88rem;
-      font-weight: 600;
-      min-height: 22px;
-      margin-bottom: 10px;
-      color: #e2e8f0;
-    }
-    .history {
-      background: #0f172a;
+    .history-box {
+      background: rgba(0,0,0,0.4);
       border-radius: 12px;
-      padding: 10px;
+      padding: 8px 10px;
     }
-    .history-title { font-size: 0.75rem; color: #94a3b8; margin-bottom: 6px; }
+    .history-label {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
     .history-row {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
     }
-    .hist-item {
-      background: #1e293b;
-      padding: 4px 8px;
+    .h-item {
+      background: #2e1065;
+      border: 1px solid #6d28d9;
       border-radius: 8px;
+      padding: 4px 7px;
       font-size: 1rem;
       flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div class="title">Greedy Baby Auto</div>
-      <div class="balance">💎 <span id="balance">10000</span></div>
+  <div class="game-wrap">
+    <div class="top-bar">
+      <div class="brand">GREEDY BABY</div>
+      <div class="balance-pill">💎 <span id="balance">10000</span></div>
     </div>
 
-    <div class="controls-row">
-      <div class="live-badge"><span class="dot"></span> AUTO RUNNING</div>
+    <div class="sub-bar">
+      <div class="live"><span class="dot"></span> 30s AUTO LIVE</div>
       <label class="auto-toggle">
         <input type="checkbox" id="autoBetToggle" checked />
         Auto-Bet
       </label>
     </div>
 
-    <div class="status-bar">
-      <div>
-        <div style="font-size:0.75rem; color:#94a3b8;">Round #<span id="roundId">0</span></div>
-        <div id="phaseText" style="font-weight:700;">Betting Open</div>
-      </div>
-      <div class="timer" id="timer">20s</div>
-    </div>
+    <div class="wheel-board" id="board"></div>
 
-    <div class="grid" id="grid"></div>
+    <div class="msg" id="msg">30-second round auto chalu hai!</div>
 
     <div class="chips" id="chips">
       <button class="chip selected" data-val="100">100</button>
@@ -222,24 +258,23 @@
       <button class="chip" data-val="5000">5K</button>
     </div>
 
-    <div class="message" id="message">Auto mode chal raha hai...</div>
-
-    <div class="history">
-      <div class="history-title">Last Results</div>
+    <div class="history-box">
+      <div class="history-label">RECENT RESULTS</div>
       <div class="history-row" id="historyRow"></div>
     </div>
   </div>
 
   <script>
+    // Clockwise order around the 3x3 ring (index 4 is center hub)
     const ITEMS = [
-      { id: 0, name: "Burger", emoji: "🍔", mult: 45 },
-      { id: 1, name: "Pizza", emoji: "🍕", mult: 25 },
-      { id: 2, name: "Fries", emoji: "🍟", mult: 15 },
-      { id: 3, name: "Taco", emoji: "🌮", mult: 10 },
-      { id: 4, name: "Apple", emoji: "🍎", mult: 5 },
-      { id: 5, name: "Grape", emoji: "🍇", mult: 5 },
-      { id: 6, name: "Lemon", emoji: "🍋", mult: 5 },
-      { id: 7, name: "Cherry", emoji: "🍒", mult: 5 }
+      { id: 0, name: "Burger", emoji: "🍔", mult: 45, gridPos: 0 },
+      { id: 1, name: "Pizza",  emoji: "🍕", mult: 25, gridPos: 1 },
+      { id: 2, name: "Fries",  emoji: "🍟", mult: 15, gridPos: 2 },
+      { id: 3, name: "Taco",   emoji: "🌮", mult: 10, gridPos: 5 },
+      { id: 4, name: "Apple",  emoji: "🍎", mult: 5,  gridPos: 8 },
+      { id: 5, name: "Grape",  emoji: "🍇", mult: 5,  gridPos: 7 },
+      { id: 6, name: "Lemon",  emoji: "🍋", mult: 5,  gridPos: 6 },
+      { id: 7, name: "Cherry", emoji: "🍒", mult: 5,  gridPos: 3 }
     ];
 
     const WEIGHTS = [2, 4, 6, 10, 19, 19, 20, 20];
@@ -250,37 +285,59 @@
     let currentRound = -1;
     let spinStartedRound = -1;
     let resultShownRound = -1;
-    let highlightId = -1;
+    let autoBetDoneRound = -1;
+    let activeSpinId = -1;
     let winnerId = -1;
     let history = [];
-    let autoBetDoneRound = -1;
-    let spinTimer = null;
+    let spinTimeout = null;
 
-    const gridEl = document.getElementById("grid");
+    const boardEl = document.getElementById("board");
     const balanceEl = document.getElementById("balance");
-    const roundIdEl = document.getElementById("roundId");
-    const phaseTextEl = document.getElementById("phaseText");
-    const timerEl = document.getElementById("timer");
-    const messageEl = document.getElementById("message");
+    const msgEl = document.getElementById("msg");
     const historyRowEl = document.getElementById("historyRow");
     const autoBetToggle = document.getElementById("autoBetToggle");
 
-    function renderGrid() {
-      gridEl.innerHTML = "";
+    function buildBoard() {
+      boardEl.innerHTML = "";
+      for (let cell = 0; cell < 9; cell++) {
+        if (cell === 4) {
+          const hub = document.createElement("div");
+          hub.className = "center-hub";
+          hub.innerHTML = `
+            <div class="hub-phase" id="phaseText">BET</div>
+            <div class="hub-timer" id="timerText">20</div>
+            <div class="hub-round" id="roundText">#0</div>
+          `;
+          boardEl.appendChild(hub);
+        } else {
+          const item = ITEMS.find(it => it.gridPos === cell);
+          const div = document.createElement("div");
+          div.className = "slot";
+          div.id = `slot-${item.id}`;
+          div.innerHTML = `
+            <div class="bet-badge" id="bet-${item.id}">0</div>
+            <div class="emoji">${item.emoji}</div>
+            <div class="mult">x${item.mult}</div>
+          `;
+          div.onclick = () => placeBet(item.id, selectedChip);
+          boardEl.appendChild(div);
+        }
+      }
+    }
+
+    function updateSlots() {
       ITEMS.forEach(item => {
-        const card = document.createElement("div");
-        let cls = "card";
-        if (bets[item.id]) cls += " active";
-        if (highlightId === item.id && winnerId === -1) cls += " spinning";
-        if (winnerId === item.id) cls += " winner";
-        card.className = cls;
-        card.innerHTML = `
-          <div class="emoji">${item.emoji}</div>
-          <div class="mult">x${item.mult}</div>
-          <div class="bet-amt">${bets[item.id] ? "💎 " + bets[item.id] : ""}</div>
-        `;
-        card.onclick = () => placeBet(item.id, selectedChip);
-        gridEl.appendChild(card);
+        const el = document.getElementById(`slot-${item.id}`);
+        const badge = document.getElementById(`bet-${item.id}`);
+        if (!el) return;
+        const betVal = bets[item.id] || 0;
+        el.className = "slot";
+        if (betVal > 0) {
+          el.classList.add("has-bet");
+          badge.textContent = betVal >= 1000 ? (betVal / 1000) + "K" : betVal;
+        }
+        if (activeSpinId === item.id && winnerId === -1) el.classList.add("spin-hit");
+        if (winnerId === item.id) el.classList.add("winner");
       });
     }
 
@@ -288,14 +345,14 @@
       if (balance < selectedChip) {
         balance = 10000;
         balanceEl.textContent = balance;
-        messageEl.textContent = "Balance auto-refill ho gaya: 💎 10,000";
+        msgEl.textContent = "Balance auto-refill: 💎 10,000";
       }
     }
 
     function placeBet(itemId, amount) {
       const sec = Math.floor(Date.now() / 1000) % 30;
       if (sec >= 20) {
-        messageEl.textContent = "Betting band hai, spin chal raha hai!";
+        msgEl.textContent = "Betting band hai, wheel ghoom raha hai!";
         return;
       }
       if (balance < amount) {
@@ -305,12 +362,11 @@
       balance -= amount;
       bets[itemId] = (bets[itemId] || 0) + amount;
       balanceEl.textContent = balance;
-      messageEl.textContent = `${ITEMS[itemId].emoji} ${ITEMS[itemId].name} par 💎 ${amount} lag gaya`;
-      renderGrid();
+      msgEl.textContent = `${ITEMS[itemId].emoji} ${ITEMS[itemId].name} par 💎 ${amount} lag gaya`;
+      updateSlots();
     }
 
     function runAutoBet() {
-      // Automatically picks 2 random fruits/food items when Auto-Bet is ON
       const picks = [4 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 4)];
       picks.forEach(id => {
         if (balance >= selectedChip) {
@@ -319,11 +375,11 @@
         }
       });
       balanceEl.textContent = balance;
-      messageEl.textContent = "Auto-Bet lag gayi! Result ka wait karein...";
-      renderGrid();
+      msgEl.textContent = "Auto-Bet lag gayi! Spin ka wait karein...";
+      updateSlots();
     }
 
-    function deterministicWinner(roundNumber) {
+    function getWinner(roundNumber) {
       let x = Math.sin(roundNumber * 9999.13) * 10000;
       let r = x - Math.floor(x);
       let total = WEIGHTS.reduce((a, b) => a + b, 0);
@@ -333,45 +389,49 @@
         acc += WEIGHTS[i];
         if (pick < acc) return i;
       }
-      return WEIGHTS.length - 1;
+      return 7;
     }
 
-    function startSpinAnimation(targetId, round) {
-      if (spinTimer) clearInterval(spinTimer);
+    function spinWheel(targetId, round) {
+      if (spinTimeout) clearTimeout(spinTimeout);
+      const totalSteps = 24 + targetId; // 3 full loops + stop on winner
       let step = 0;
-      const totalSteps = 22;
-      spinTimer = setInterval(() => {
-        highlightId = step % ITEMS.length;
-        renderGrid();
+
+      function nextStep() {
+        activeSpinId = step % 8;
+        updateSlots();
         step++;
-        if (step >= totalSteps) {
-          clearInterval(spinTimer);
-          spinTimer = null;
-          highlightId = -1;
+        if (step <= totalSteps) {
+          const remaining = totalSteps - step;
+          const delay = remaining < 6 ? 260 : remaining < 12 ? 150 : 90;
+          spinTimeout = setTimeout(nextStep, delay);
+        } else {
+          activeSpinId = -1;
           winnerId = targetId;
-          finalizeRound(targetId, round);
+          showResult(targetId, round);
         }
-      }, 130);
+      }
+      nextStep();
     }
 
-    function finalizeRound(winId, round) {
+    function showResult(winId, round) {
       if (resultShownRound === round) return;
       resultShownRound = round;
       const winItem = ITEMS[winId];
 
       history.unshift(winItem.emoji);
       if (history.length > 12) history.pop();
-      historyRowEl.innerHTML = history.map(e => `<div class="hist-item">${e}</div>`).join("");
+      historyRowEl.innerHTML = history.map(e => `<div class="h-item">${e}</div>`).join("");
 
       if (bets[winId]) {
-        const winAmount = bets[winId] * winItem.mult;
-        balance += winAmount;
+        const won = bets[winId] * winItem.mult;
+        balance += won;
         balanceEl.textContent = balance;
-        messageEl.textContent = `Winner: ${winItem.emoji} ${winItem.name}! Jeete: 💎 ${winAmount}`;
+        msgEl.textContent = `Winner ${winItem.emoji} ${winItem.name}! Aap jeete 💎 ${won}`;
       } else {
-        messageEl.textContent = `Winner: ${winItem.emoji} ${winItem.name} (x${winItem.mult})`;
+        msgEl.textContent = `Winner: ${winItem.emoji} ${winItem.name} (x${winItem.mult})`;
       }
-      renderGrid();
+      updateSlots();
     }
 
     document.querySelectorAll(".chip").forEach(btn => {
@@ -385,54 +445,54 @@
     function tick() {
       const nowSec = Math.floor(Date.now() / 1000);
       const round = Math.floor(nowSec / 30);
-      const secInRound = nowSec % 30;
+      const sec = nowSec % 30;
+
+      const phaseEl = document.getElementById("phaseText");
+      const timerEl = document.getElementById("timerText");
+      const roundEl = document.getElementById("roundText");
 
       if (round !== currentRound) {
-        if (spinTimer) {
-          clearInterval(spinTimer);
-          spinTimer = null;
-        }
+        if (spinTimeout) clearTimeout(spinTimeout);
         currentRound = round;
         bets = {};
-        highlightId = -1;
+        activeSpinId = -1;
         winnerId = -1;
-        roundIdEl.textContent = round;
+        roundEl.textContent = `#${round}`;
         ensureBalance();
-        messageEl.textContent = "Naya round auto start hua!";
-        renderGrid();
+        msgEl.textContent = "Naya 30s round shuru!";
+        updateSlots();
       }
 
-      if (secInRound < 20) {
-        phaseTextEl.textContent = "Betting Open";
-        timerEl.textContent = `${20 - secInRound}s`;
+      if (sec < 20) {
+        phaseEl.textContent = "BET";
+        timerEl.textContent = 20 - sec;
         timerEl.classList.remove("locked");
 
-        if (autoBetToggle.checked && autoBetDoneRound !== round && secInRound >= 2) {
+        if (autoBetToggle.checked && autoBetDoneRound !== round && sec >= 2) {
           autoBetDoneRound = round;
           runAutoBet();
         }
       } else {
-        phaseTextEl.textContent = "Spinning...";
-        timerEl.textContent = `${30 - secInRound}s`;
+        phaseEl.textContent = "SPIN";
+        timerEl.textContent = 30 - sec;
         timerEl.classList.add("locked");
 
         if (spinStartedRound !== round) {
           spinStartedRound = round;
-          const winId = deterministicWinner(round);
-          startSpinAnimation(winId, round);
+          spinWheel(getWinner(round), round);
         }
       }
     }
 
-    // Load initial history immediately on open
+    // Seed initial history
     const startRound = Math.floor(Date.now() / 30000);
     for (let i = 1; i <= 8; i++) {
-      history.push(ITEMS[deterministicWinner(startRound - i)].emoji);
+      history.push(ITEMS[getWinner(startRound - i)].emoji);
     }
-    historyRowEl.innerHTML = history.map(e => `<div class="hist-item">${e}</div>`).join("");
+    historyRowEl.innerHTML = history.map(e => `<div class="h-item">${e}</div>`).join("");
 
-    // Auto start immediately on page load
-    renderGrid();
+    buildBoard();
+    updateSlots();
     tick();
     setInterval(tick, 250);
   </script>
